@@ -52,10 +52,12 @@ class DeckBrowserContent:
     Attributes:
         tree {str} -- HTML of the deck tree section
         stats {str} -- HTML of the stats section
+        search {str} -- HTML of the search box shown above the deck list
     """
 
     tree: str
     stats: str
+    search: str = ""
 
 
 @dataclass
@@ -130,6 +132,8 @@ class DeckBrowser:
                 openLink("https://docs.ankiweb.net/faqs/the-anki-2.1-scheduler")
             else:
                 openLink("https://docs.ankiweb.net/faqs/the-2021-scheduler")
+        elif cmd == "search":
+            self._on_search(arg)
         elif cmd == "select":
             set_current_deck(
                 parent=self.mw, deck_id=DeckId(int(arg))
@@ -141,11 +145,20 @@ class DeckBrowser:
             lambda _: self.mw.onOverview()
         ).run_in_background(initiator=self)
 
+    def _on_search(self, text: str) -> None:
+        "Open the Browse window showing cards from all decks that match text."
+        text = text.strip()
+        if text:
+            aqt.dialogs.open("Browser", self.mw, search=(text,))
+        else:
+            aqt.dialogs.open("Browser", self.mw)
+
     # HTML generation
     ##########################################################################
 
     _body = """
 <center>
+%(search)s
 <table cellspacing=0 cellpadding=3>
 %(tree)s
 </table>
@@ -183,6 +196,7 @@ class DeckBrowser:
         content = DeckBrowserContent(
             tree=self._renderDeckTree(data.tree),
             stats=self._renderStats(),
+            search=self._renderSearch(),
         )
         gui_hooks.deck_browser_will_render_content(self, content)
         self.web.stdHtml(
@@ -203,6 +217,18 @@ class DeckBrowser:
 
     def _scrollToOffset(self, offset: int) -> None:
         self.web.eval("window.scrollTo(0, %d, 'instant');" % offset)
+
+    def _renderSearch(self) -> str:
+        return """
+<form id="globalSearch">
+<input type="search" id="globalSearchInput" placeholder="{placeholder}"
+    aria-label="{placeholder}" autocomplete="off" spellcheck="false">
+<button type="submit">{button}</button>
+</form>
+""".format(
+            placeholder=html.escape(tr.decks_search_all_cards()),
+            button=html.escape(tr.decks_search_button()),
+        )
 
     def _renderStats(self) -> str:
         return '<div id="studiedToday"><span>{}</span></div>'.format(

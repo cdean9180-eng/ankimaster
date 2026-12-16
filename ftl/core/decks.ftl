@@ -60,5 +60,10 @@ decks-random = Random
 # Combobox entry: Sort the cards by relative overdueness, in descending order (most overdue to least overdue)
 decks-relative-overdueness = Relative overdueness
 
+# Placeholder text in the search box at the top of the main deck list. Searching opens the Browse window with the matching cards from all decks.
+decks-search-all-cards = Search all cards…
+# Button next to the search box on the main deck list
+decks-search-button = Search
+
 ## These strings are no longer used - you do not need to translate them if they
 ## are not already translated.
