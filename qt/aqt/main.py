@@ -1334,6 +1334,11 @@ title="{}" {}>{}</button>""".format(
             return
         self._open_new_or_legacy_dialog("DeckStats", True)
 
+    def on_ai_explain_settings(self) -> None:
+        from aqt.ai_explain import show_settings
+
+        show_settings(self)
+
     def onPrefs(self) -> None:
         aqt.dialogs.open("Preferences", self)
 
@@ -1457,6 +1462,10 @@ title="{}" {}>{}</button>""".format(
         qconnect(m.actionNoteTypes.triggered, self.onNoteTypes)
         qconnect(m.action_check_for_updates.triggered, self.on_check_for_updates)
         qconnect(m.actionPreferences.triggered, self.onPrefs)
+        qconnect(
+            m.menuTools.addAction(tr.ai_explain_settings()).triggered,
+            self.on_ai_explain_settings,
+        )
 
         # View
         qconnect(

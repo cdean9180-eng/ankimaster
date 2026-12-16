@@ -30,7 +30,7 @@ from anki.scheduler.v3 import Scheduler as V3Scheduler
 from anki.tags import MARKED_TAG
 from anki.types import assert_exhaustive
 from anki.utils import is_mac
-from aqt import AnkiQt, gui_hooks
+from aqt import AnkiQt, ai_explain, gui_hooks
 from aqt.browser.card_info import PreviousReviewerCardInfo, ReviewerCardInfo
 from aqt.deckoptions import confirm_deck_then_display_options
 from aqt.operations.card import set_card_flag
@@ -170,6 +170,7 @@ class Reviewer:
         self._show_question_timer: QTimer | None = None
         self._show_answer_timer: QTimer | None = None
         self.auto_advance_enabled = False
+        self._ai_explain_request: ai_explain.ExplainRequest | None = None
         gui_hooks.av_player_did_end_playing.append(self._on_av_player_did_end_playing)
 
     def show(self) -> None:
@@ -198,6 +199,7 @@ class Reviewer:
 
     def cleanup(self) -> None:
         gui_hooks.reviewer_will_end()
+        self._cancel_ai_explain()
         self.card = None
         self.auto_advance_enabled = False
 
@@ -370,6 +372,7 @@ class Reviewer:
 
     def _showQuestion(self) -> None:
         self._reps += 1
+        self._cancel_ai_explain()
         self.state = "question"
         self.typedAnswer: str | None = None
         c = self.card
@@ -462,6 +465,7 @@ class Reviewer:
         if self.mw.state != "review":
             # showing resetRequired screen; ignore space
             return
+        self._cancel_ai_explain()
         self.state = "answer"
         c = self.card
         a = c.answer()
@@ -476,6 +480,8 @@ class Reviewer:
         av_player.play_tags(sounds)
         a = self._mungeQA(a)
         a = gui_hooks.card_will_show(a, c, "reviewAnswer")
+        if ai_explain.get_config(self.mw).enabled:
+            a += ai_explain.placeholder_html()
         # render and update bottom
         self.web.eval(f"_showAnswer({json.dumps(a)});")
         self._showEaseButtons()
@@ -483,6 +489,37 @@ class Reviewer:
         # user hook
         gui_hooks.reviewer_did_show_answer(c)
         self._auto_advance_to_question_if_enabled()
+
+    # Explaining the answer with a local AI model
+    ##########################################################################
+
+    def on_ai_explain(self) -> None:
+        if self.state != "answer" or not self.card:
+            return
+        conf = ai_explain.get_config(self.mw)
+        if not conf.enabled:
+            return
+        # a long explanation shouldn't be cut off by auto advance
+        self._clear_auto_advance_timers()
+        self._cancel_ai_explain()
+        card_id = self.card.id
+        question, answer = ai_explain.card_texts(self.card)
+        prompt = ai_explain.build_prompt(question, answer, self.typedAnswer)
+
+        def on_update(body: str, done: bool) -> None:
+            if self.state != "answer" or not self.card or self.card.id != card_id:
+                return
+            self.web.eval(ai_explain.update_js(body, done))
+
+        self._ai_explain_request = ai_explain.ExplainRequest(
+            self.mw, conf, prompt, on_update
+        )
+        self._ai_explain_request.start()
+
+    def _cancel_ai_explain(self) -> None:
+        if self._ai_explain_request:
+            self._ai_explain_request.cancel()
+            self._ai_explain_request = None
 
     def _auto_advance_to_question_if_enabled(self) -> None:
         self._clear_auto_advance_timers()
@@ -638,6 +675,7 @@ class Reviewer:
             ("6", self.on_seek_backward),
             ("7", self.on_seek_forward),
             ("Shift+A", self.toggle_auto_advance),
+            ("x", self.on_ai_explain),
             *self.korean_shortcuts(),
         ]
 
@@ -681,6 +719,8 @@ class Reviewer:
             self.mw.onEditCurrent()
         elif url == "more":
             self.showContextMenu()
+        elif url == "aiExplain":
+            self.on_ai_explain()
         elif url.startswith("play:"):
             play_clicked_audio(url, self.card)
         elif url.startswith("updateToolbar"):
@@ -1025,6 +1065,7 @@ timerStopped = false;
             [tr.actions_options(), "O", self.onOptions],
             [tr.actions_card_info(), "I", self.on_card_info],
             [tr.actions_previous_card_info(), "Ctrl+Alt+I", self.on_previous_card_info],
+            [tr.ai_explain_menu_item(), "X", self.on_ai_explain],
             None,
             [tr.studying_mark_note(), "*", self.toggle_mark_on_current_note],
             [tr.studying_bury_note(), "=", self.bury_current_note],
