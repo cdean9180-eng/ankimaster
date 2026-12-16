@@ -4,6 +4,7 @@
 $(init);
 
 function init() {
+    setupGlobalSearch();
     $("tr.deck").draggable({
         scroll: false,
 
@@ -30,3 +31,28 @@ function handleDropEvent(event, ui) {
 
     pycmd("drag:" + draggedDeckId + "," + ontoDeckId);
 }
+
+function setupGlobalSearch() {
+    const form = document.getElementById("globalSearch");
+    const input = document.getElementById("globalSearchInput") as HTMLInputElement | null;
+    if (!form || !input) {
+        return;
+    }
+    // Opens the Browse window with every card that matches, across all decks.
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        pycmd("search:" + input.value);
+    });
+}
+
+// Press Ctrl+F (Cmd+F on a Mac) on the deck list to jump to the search box.
+document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "f") {
+        const input = document.getElementById("globalSearchInput") as HTMLInputElement | null;
+        if (input) {
+            event.preventDefault();
+            input.focus();
+            input.select();
+        }
+    }
+});

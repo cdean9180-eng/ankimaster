@@ -177,3 +177,27 @@ tr:hover:not(.top-level-drag-row) {
 #studiedToday {
     margin: 2em 0;
 }
+
+#globalSearch {
+    display: flex;
+    justify-content: center;
+    gap: 0.5em;
+    margin: 0.5em auto 1em;
+    max-width: 32em;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.4em 0.7em;
+        font-size: 1em;
+        color: var(--fg);
+        background: var(--canvas-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--border-radius);
+        outline: none;
+
+        &:focus {
+            border-color: var(--border-focus);
+        }
+    }
+}
