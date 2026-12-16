@@ -171,6 +171,16 @@
            </widget>
           </item>
           <item row="3" column="0" colspan="2">
+           <widget class="QCheckBox" name="colorblind_mode">
+            <property name="toolTip">
+             <string>preferences_colorblind_mode_tooltip</string>
+            </property>
+            <property name="text">
+             <string>preferences_colorblind_mode</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0" colspan="2">
            <widget class="QPushButton" name="resetWindowSizes">
             <property name="text">
              <string>preferences_reset_window_sizes</string>

@@ -15,6 +15,7 @@ props_py = sys.argv[3]
 colors: dict[str, dict[str, str]] = {}
 props: dict[str, dict[str, str]] = {}
 reached_props = False
+in_colorblind = False
 comment = ""
 
 with open(root_vars_css) as f:
@@ -27,6 +28,9 @@ for line in re.split(r"[;\{\}]|\*\/", data):
     if line.startswith("/*!"):
         if "props" in line:
             reached_props = True
+            in_colorblind = False
+        elif "colorblind" in line:
+            in_colorblind = True
         elif "rest" in line:
             break
         else:
@@ -38,6 +42,7 @@ for line in re.split(r"[;\{\}]|\*\/", data):
     if not m:
         if (
             line != "}"
+            and not line.startswith("body.colorblind")
             and ":root" not in line
             and "Copyright" not in line
             and "License" not in line
@@ -49,9 +54,16 @@ for line in re.split(r"[;\{\}]|\*\/", data):
 
     # convert variable names to Qt style
     var = m.group(1).replace("-", "_").upper()
-    val = m.group(2)
+    val = m.group(2).strip()
 
-    if reached_props:
+    if in_colorblind:
+        # first block is light, the nested .nightMode block is dark
+        entry = colors.setdefault(var, {})
+        if "colorblind_light" not in entry:
+            entry["colorblind_light"] = val
+        else:
+            entry["colorblind_dark"] = val
+    elif reached_props:
         # remove trailing ms from time props
         val = re.sub(r"^(\d+)ms$", r"\1", val)
 

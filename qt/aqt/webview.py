@@ -698,20 +698,27 @@ button {{ font-family: {family}; }}
             """
             font = f"font-family:{family};"
         elif is_mac:
-            family = "Helvetica"
-            font = f'font-family:"{family}";'
+            family = "-apple-system"
+            font = 'font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, sans-serif;'
             button_style = """
 button {
-    --canvas: #fff;
     -webkit-appearance: none;
-    background: var(--canvas);
+    background: var(--button-bg);
+    color: var(--fg);
     border-radius: var(--border-radius);
-    padding: 3px 12px;
-    border: 1px solid var(--border);
-    box-shadow: 0px 1px 3px var(--border-subtle);
-    font-family: Helvetica
+    padding: 4px 14px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    font-family: inherit;
+    font-weight: 500;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
 }
-.night-mode button { --canvas: #606060; --fg: #eee; }
+button:hover { border-color: var(--button-hover-border); }
+button:focus-visible {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--border-focus) 30%, transparent);
+}
 """
         else:
             family = self.font().family()
@@ -1072,6 +1079,9 @@ html {{ {font} }}
         )
         self.eval(
             f"""document.body.classList.toggle("reduce-motion", {json.dumps(mw.pm.reduce_motion())}); """
+        )
+        self.eval(
+            f"""document.body.classList.toggle("colorblind", {json.dumps(mw.pm.colorblind_mode())}); """
         )
 
     def on_operation_did_execute(

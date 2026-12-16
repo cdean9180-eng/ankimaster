@@ -546,6 +546,16 @@ create table if not exists profiles
         self.meta["reduce_motion"] = on
         gui_hooks.body_classes_need_update()
 
+    def colorblind_mode(self) -> bool:
+        return self.meta.get("colorblind_mode", False)
+
+    def set_colorblind_mode(self, on: bool) -> None:
+        self.meta["colorblind_mode"] = bool(on)
+        from aqt.theme import theme_manager
+
+        theme_manager.on_colorblind_changed()
+        gui_hooks.body_classes_need_update()
+
     def minimalist_mode(self) -> bool:
         return self.meta.get("minimalist_mode", False)
 

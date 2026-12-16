@@ -32,6 +32,18 @@
     }
 }
 
+/*! colorblind */
+body.colorblind {
+    @each $name, $val in $colorblind-colors {
+        --#{$name}: #{map.get($val, light)};
+    }
+    &.nightMode {
+        @each $name, $val in $colorblind-colors {
+            --#{$name}: #{map.get($val, dark)};
+        }
+    }
+}
+
 /*! props */
 :root {
     $props: map.get($vars, props);
