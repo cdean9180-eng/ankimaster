@@ -22,19 +22,19 @@ $vars: (
             default: (
                 "Used to round corners of various UI elements",
                 (
-                    default: 5px,
+                    default: 8px,
                 ),
             ),
             medium: (
                 "Used for container corners",
                 (
-                    default: 12px,
+                    default: 14px,
                 ),
             ),
             large: (
                 "Used for pill-shaped buttons",
                 (
-                    default: 15px,
+                    default: 20px,
                 ),
             ),
         ),
@@ -100,8 +100,8 @@ $vars: (
             link: (
                 "Hyperlink foreground color",
                 (
-                    light: palette(blue, 7),
-                    dark: palette(blue, 2),
+                    light: palette(indigo, 6),
+                    dark: palette(indigo, 3),
                 ),
             ),
         ),
@@ -174,8 +174,8 @@ $vars: (
             focus: (
                 "Border color of focused input elements",
                 (
-                    light: palette(blue, 5),
-                    dark: palette(blue, 5),
+                    light: palette(indigo, 5),
+                    dark: palette(indigo, 4),
                 ),
             ),
         ),
@@ -183,7 +183,7 @@ $vars: (
             bg: (
                 "Background color of buttons",
                 (
-                    light: palette(lightgray, 0),
+                    light: white,
                     dark: color.scale(palette(darkgray, 4), $lightness: 5%),
                 ),
             ),
@@ -192,13 +192,13 @@ $vars: (
                     "Start value of default button gradient",
                     (
                         light: white,
-                        dark: color.scale(palette(darkgray, 4), $lightness: 10%),
+                        dark: color.scale(palette(darkgray, 4), $lightness: 5%),
                     ),
                 ),
                 end: (
                     "End value of default button gradient",
                     (
-                        light: palette(lightgray, 0),
+                        light: white,
                         dark: color.scale(palette(darkgray, 4), $lightness: 5%),
                     ),
                 ),
@@ -207,8 +207,8 @@ $vars: (
                 border: (
                     "Border color of default button in hover state",
                     (
-                        light: palette(lightgray, 8),
-                        dark: palette(darkgray, 8),
+                        light: palette(indigo, 4),
+                        dark: palette(indigo, 4),
                     ),
                 ),
             ),
@@ -223,31 +223,31 @@ $vars: (
                 bg: (
                     "Background color of primary button",
                     (
-                        light: color.scale(palette(blue, 6), $lightness: 5%),
-                        dark: color.scale(palette(blue, 7), $saturation: -10%),
+                        light: palette(indigo, 6),
+                        dark: palette(indigo, 5),
                     ),
                 ),
                 gradient: (
                     start: (
                         "Start value of primary button gradient",
                         (
-                            light: palette(blue, 5),
-                            dark: color.scale(palette(blue, 6), $saturation: -10%),
+                            light: palette(indigo, 5),
+                            dark: palette(indigo, 4),
                         ),
                     ),
                     end: (
                         "End value of primary button gradient",
                         (
-                            light: color.scale(palette(blue, 6), $lightness: 5%),
-                            dark: color.scale(palette(blue, 7), $saturation: -10%),
+                            light: palette(indigo, 6),
+                            dark: palette(indigo, 5),
                         ),
                     ),
                 ),
                 disabled: (
                     "Background color of primary button in disabled state",
                     (
-                        light: palette(blue, 3),
-                        dark: color.scale(palette(blue, 5), $saturation: -10%),
+                        light: palette(indigo, 3),
+                        dark: color.scale(palette(indigo, 5), $saturation: -30%),
                     ),
                 ),
             ),
@@ -384,8 +384,8 @@ $vars: (
             new: (
                 "Accent color for new cards",
                 (
-                    light: palette(blue, 5),
-                    dark: palette(blue, 3),
+                    light: palette(blue, 6),
+                    dark: palette(sky, 4),
                 ),
             ),
             learn: (
@@ -398,8 +398,8 @@ $vars: (
             review: (
                 "Accent color for cards in review state",
                 (
-                    light: palette(green, 6),
-                    dark: palette(green, 5),
+                    light: palette(emerald, 6),
+                    dark: palette(emerald, 4),
                 ),
             ),
             buried: (
@@ -428,8 +428,8 @@ $vars: (
             bg: (
                 "Background color of highlighted items",
                 (
-                    light: color.scale(palette(blue, 6), $alpha: -50%),
-                    dark: color.scale(palette(blue, 3), $alpha: -50%),
+                    light: color.scale(palette(indigo, 5), $alpha: -60%),
+                    dark: color.scale(palette(indigo, 4), $alpha: -50%),
                 ),
             ),
             fg: (
@@ -444,8 +444,8 @@ $vars: (
             bg: (
                 "Background color of selected text",
                 (
-                    light: color.scale(palette(lightgray, 5), $alpha: -50%),
-                    dark: color.scale(palette(blue, 3), $alpha: -50%),
+                    light: color.scale(palette(indigo, 3), $alpha: -50%),
+                    dark: color.scale(palette(indigo, 4), $alpha: -50%),
                 ),
             ),
             fg: (
@@ -457,6 +457,26 @@ $vars: (
             ),
         ),
     ),
+);
+
+/* Colorblind-friendly overrides, based on the Okabe-Ito palette, which stays
+ * distinguishable with protanopia, deuteranopia and tritanopia. Applied when
+ * the "Colorblind-friendly colors" preference adds the `colorblind` class to
+ * the body. Keys are CSS variable names without the leading dashes. */
+$colorblind-colors: (
+    state-new: (light: #0072b2, dark: #56b4e9),
+    state-learn: (light: #d55e00, dark: #f0883e),
+    state-review: (light: #009e73, dark: #2bc4a0),
+    accent-card: (light: #0072b2, dark: #56b4e9),
+    accent-note: (light: #009e73, dark: #2bc4a0),
+    accent-danger: (light: #d55e00, dark: #f0883e),
+    flag-1: (light: #d55e00, dark: #f0883e),
+    flag-2: (light: #e69f00, dark: #f5c04a),
+    flag-3: (light: #009e73, dark: #2bc4a0),
+    flag-4: (light: #0072b2, dark: #56b4e9),
+    flag-5: (light: #cc79a7, dark: #e89ac7),
+    flag-6: (light: #56b4e9, dark: #9fd8f7),
+    flag-7: (light: #6a3d9a, dark: #b39ddb),
 );
 
 @function prop($keyword) {

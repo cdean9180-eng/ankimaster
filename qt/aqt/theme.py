@@ -36,10 +36,7 @@ class ColoredIcon:
     color: dict[str, str]
 
     def current_color(self, night_mode: bool) -> str:
-        if night_mode:
-            return self.color.get("dark", "")
-        else:
-            return self.color.get("light", "")
+        return theme_manager.var(self.color, night_mode) if self.color else ""
 
     def with_color(self, color: dict[str, str]) -> ColoredIcon:
         return ColoredIcon(path=self.path, color=color)
@@ -180,6 +177,8 @@ class ThemeManager:
             classes.append("reduce-motion")
         if not aqt.mw.pm.minimalist_mode():
             classes.append("fancy")
+        if self.colorblind:
+            classes.append("colorblind")
         if qtmajor == 5 and qtminor < 15:
             classes.append("no-blur")
         return " ".join(classes)
@@ -190,9 +189,34 @@ class ThemeManager:
         "Returns body classes used when showing a card."
         return f"card card{card_ord + 1} {self.body_class(night_mode, reviewer=True)}"
 
-    def var(self, vars: dict[str, str]) -> str:
-        """Given day/night colors/props, return the correct one for the current theme."""
-        return vars["dark" if self.night_mode else "light"]
+    @property
+    def colorblind(self) -> bool:
+        "True if the colorblind-friendly palette is enabled."
+        mw = getattr(aqt, "mw", None)
+        pm = getattr(mw, "pm", None)
+        if pm is None or getattr(pm, "meta", None) is None:
+            return False
+        return pm.colorblind_mode()
+
+    def var(self, vars: dict[str, str], night_mode: bool | None = None) -> str:
+        """Given day/night colors/props, return the correct one for the current theme.
+        Colors that define colorblind variants use them when that mode is on."""
+        if night_mode is None:
+            night_mode = self.night_mode
+        key = "dark" if night_mode else "light"
+        if self.colorblind and f"colorblind_{key}" in vars:
+            return vars[f"colorblind_{key}"]
+        return vars.get(key, vars.get("light", ""))
+
+    def on_colorblind_changed(self) -> None:
+        "Refresh cached colors after the colorblind preference changes."
+        self._icon_cache_light.clear()
+        self._icon_cache_dark.clear()
+        self._update_stat_colors()
+        app = getattr(aqt.mw, "app", None)
+        if app is not None:
+            self._apply_palette(app)
+        gui_hooks.theme_did_change()
 
     def qcolor(self, colors: dict[str, str]) -> QColor:
         """Create QColor instance from CSS string for the current theme."""

@@ -2,33 +2,33 @@
  * License: GNU AGPL, version 3 or later, http://www.gnu.org/licenses/agpl.html 
  *
  * Anki Color Palette
- * custom gray, rest from Tailwind CSS v3 palette
+ * cool slate-tinted grays (ankimaster modern theme), rest from Tailwind CSS v3 palette
  * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 $color-palette: (
     lightgray: (
-        0: #fcfcfc,
-        1: #fafafa,
-        2: #f5f5f5,
-        3: #eeeeee,
-        4: #e4e4e4,
-        5: #d6d6d6,
-        6: #c4c4c4,
-        7: #afafaf,
-        8: #999999,
-        9: #858585,
+        0: #fbfcfe,
+        1: #f8fafc,
+        2: #f1f5f9,
+        3: #e9eef5,
+        4: #e2e8f0,
+        5: #d3dbe6,
+        6: #c1cad7,
+        7: #a6b1c2,
+        8: #8e9aad,
+        9: #76839a,
     ),
     darkgray: (
-        0: #737373,
-        1: #636363,
-        2: #545454,
-        3: #454545,
-        4: #363636,
-        5: #2c2c2c,
-        6: #252525,
-        7: #202020,
-        8: #141414,
-        9: #020202,
+        0: #6b7486,
+        1: #5a6274,
+        2: #474f60,
+        3: #363d4c,
+        4: #282e3b,
+        5: #1e232e,
+        6: #181c25,
+        7: #13161e,
+        8: #0c0e14,
+        9: #05060a,
     ),
     red: (
         0: #fef2f2,
@@ -101,6 +101,18 @@ $color-palette: (
         7: #15803d,
         8: #166534,
         9: #14532d,
+    ),
+    emerald: (
+        0: #ecfdf5,
+        1: #d1fae5,
+        2: #a7f3d0,
+        3: #6ee7b7,
+        4: #34d399,
+        5: #10b981,
+        6: #059669,
+        7: #047857,
+        8: #065f46,
+        9: #064e3b,
     ),
     teal: (
         0: #f0fdfa,

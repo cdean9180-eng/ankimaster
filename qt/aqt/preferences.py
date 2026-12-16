@@ -333,6 +333,9 @@ class Preferences(QDialog):
         self.form.reduce_motion.setChecked(self.mw.pm.reduce_motion())
         qconnect(self.form.reduce_motion.stateChanged, self.mw.pm.set_reduce_motion)
 
+        self.form.colorblind_mode.setChecked(self.mw.pm.colorblind_mode())
+        qconnect(self.form.colorblind_mode.stateChanged, self.mw.pm.set_colorblind_mode)
+
         self.form.minimalist_mode.setChecked(self.mw.pm.minimalist_mode())
         qconnect(self.form.minimalist_mode.stateChanged, self.mw.pm.set_minimalist_mode)
 
